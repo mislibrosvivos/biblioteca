@@ -89,7 +89,8 @@ def cargar_libros() -> list[dict]:
         if not libro["padres_html"]:
             avisos.append(f"{carpeta.name}: falta padres.md")
         libros.append(libro)
-    libros.sort(key=lambda l: (l.get("orden", 999), l["titulo"]))
+    # Newest first: each new book takes the next number up.
+    libros.sort(key=lambda l: (-l.get("orden", 0), l["titulo"]))
     return libros
 
 

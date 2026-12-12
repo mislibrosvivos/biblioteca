@@ -7,7 +7,7 @@ ilustraciones = "Nuevas, a color, basadas en los grabados de 1879"
 edades = "De 10 a 17 años"
 resumen = "Un niño criado sin conocer la noche y una niña criada sin conocer el día: un cuento de hadas de George MacDonald."
 edicion = "revisada"   # beta | revisada
-orden = 2
+orden = 3
 
 release = "photogen-y-nycteris-v1"
 archivo = "photogen-y-nycteris.epub"

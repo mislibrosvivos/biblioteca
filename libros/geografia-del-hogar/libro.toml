@@ -7,7 +7,7 @@ ilustraciones = "Las originales, con mapas y rótulos en español"
 edades = "De 6 a 12 años, con un adulto"
 resumen = "45 lecciones breves para que el niño aprenda geografía observando el lugar donde vive."
 edicion = "revisada"   # beta | revisada
-orden = 3
+orden = 2
 
 release = "geografia-del-hogar-v1"
 archivo = "geografia-del-hogar.epub"

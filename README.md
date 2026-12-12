@@ -24,6 +24,7 @@ Then open http://localhost:8000. The build lists anything still missing.
 
 1. Create `libros/<slug>/` with `libro.toml` (copy an existing one),
    `descripcion.md`, `padres.md` and `portada.jpg`.
+   Give it the next `orden` number: the highest comes first on the home page.
 2. Upload the EPUB:
    `gh release create <slug>-v1 <slug>.epub --title "<Título> (edición beta)"`
 3. Put the tag and file name in `libro.toml` (`release`, `archivo`) and push.

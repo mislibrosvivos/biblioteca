@@ -8,7 +8,7 @@ ilustraciones = "Las de la edición inglesa de 1917 y una de la edición frances
 edades = "De 8 a 14 años"
 resumen = "El tío Paul les cuenta a sus sobrinos historias verdaderas de abejas, arañas, volcanes, tormentas y el mar."
 edicion = "revisada"   # beta | revisada
-orden = 1
+orden = 4
 
 release = "cuentos-de-las-ciencias-v1"
 archivo = "cuentos-de-las-ciencias.epub"

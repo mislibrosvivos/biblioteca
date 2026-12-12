@@ -1,0 +1,13 @@
+titulo = "El pequeño duque"
+autor = "Charlotte M. Yonge"
+titulo_original = "The Little Duke"
+anio_original = 1854
+traductor = "Nathaniel C. Sheetz"
+ilustraciones = "Los grabados de la edición inglesa de 1905; portada nueva, coloreada a partir de uno de ellos"
+edades = "De 7 a 12 años; a solas desde los 10"
+resumen = "Un niño de ocho años, duque de Normandía en el siglo X, aprende entre enemigos que el verdadero valor es perdonar."
+edicion = "revisada"   # beta | revisada
+orden = 5
+
+release = "el-pequeno-duque-v1"
+archivo = "el-pequeno-duque.epub"
