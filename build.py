@@ -23,6 +23,13 @@ RAIZ = Path(__file__).resolve().parent
 DIST = RAIZ / "dist"
 PENDIENTE = "#pendiente"
 
+# How a book came to be, from `tipo` in its libro.toml:
+# (label over the name of who made it, what it was read through after).
+TIPOS = {
+    "traduccion": ("Traducción", "la traducción"),
+    "modernizada": ("Edición modernizada", "la modernización"),
+}
+
 avisos: list[str] = []
 
 # Folds a long box to four lines behind "Ver más". Without JS the box stays open.
@@ -83,6 +90,10 @@ def cargar_libros() -> list[dict]:
         libro["descripcion_html"] = leer_md(carpeta / "descripcion.md")
         libro["padres_html"] = leer_md(carpeta / "padres.md")
         libro["adaptaciones_html"] = leer_md(carpeta / "adaptaciones.md")
+        tipo = libro.setdefault("tipo", "traduccion")
+        if tipo not in TIPOS:
+            avisos.append(f"{carpeta.name}: tipo {tipo!r} no existe ({', '.join(TIPOS)})")
+            libro["tipo"] = "traduccion"
         libro["disponible"] = bool(libro.get("release") and libro.get("archivo"))
         if not (carpeta / "portada.jpg").exists():
             avisos.append(f"{carpeta.name}: falta portada.jpg")
@@ -187,7 +198,7 @@ def pagina(
     lic_url = sitio["enlaces"].get("licencia", "")
     lic_nombre = sitio["enlaces"].get("licencia_nombre", "")
     licencia = (
-        f'Las traducciones se publican bajo la licencia <a href="{e(lic_url)}" rel="license">{e(lic_nombre)}</a>.'
+        f'Los libros se publican bajo la licencia <a href="{e(lic_url)}" rel="license">{e(lic_nombre)}</a>.'
         if lic_url
         else '<span class="pendiente">Licencia pendiente.</span>'
     )
@@ -328,12 +339,13 @@ def plegable(id_: str, titulo: str, contenido: str) -> str:
 def pagina_libro(sitio: dict, libro: dict) -> str:
     raiz = "../../"
     estado, clase = estado_libro(libro)
+    etiqueta, proceso = TIPOS[libro["tipo"]]
     ficha = []
     if libro.get("titulo_original"):
         anio = f" ({libro['anio_original']})" if libro.get("anio_original") else ""
         ficha.append(("Título original", f"<i>{e(libro['titulo_original'])}</i>{anio}"))
     if libro.get("traductor"):
-        ficha.append(("Traducción", e(libro["traductor"])))
+        ficha.append((etiqueta, e(libro["traductor"])))
     if libro.get("ilustraciones"):
         ficha.append(("Ilustraciones", e(libro["ilustraciones"])))
     if libro.get("edades"):
@@ -360,16 +372,16 @@ def pagina_libro(sitio: dict, libro: dict) -> str:
     bloque_padres = plegable("padres", "Lo que los padres deben saber", padres)
     corr, corr_cls = enlace(url_correccion(sitio, libro))
     if libro.get("edicion") == "revisada":
-        aviso = """
+        aviso = f"""
     <section class="aviso">
       <h2>Edición revisada</h2>
-      <p>Este libro se leyó completo después de la traducción. Aun así, si
+      <p>Este libro se leyó completo después de {proceso}. Aun así, si
       encuentra un error, le agradezco que me lo diga.</p>"""
     else:
-        aviso = """
+        aviso = f"""
     <section class="aviso aviso-beta">
       <h2>Edición beta</h2>
-      <p>Este libro todavía no se ha leído completo después de la traducción.
+      <p>Este libro todavía no se ha leído completo después de {proceso}.
       Si encuentra un error —una palabra rara, una frase que no se entiende,
       una errata—, avíseme: lo corrijo y publico una edición nueva.</p>"""
     aviso += f"""
