@@ -1,0 +1,5 @@
+**¿Qué pasa en el armario de los juguetes cuando el reloj da las doce?**
+
+Es Nochebuena en Nuremberg, y bajo el árbol aparece un hombrecillo cabezón, de ojos saltones y capa de madera, que sirve para partir nueces. Fritz le rompe la mandíbula con una nuez demasiado grande; su hermana María se la venda y lo acuesta en la cama de su muñeca. Esa misma noche los juguetes despiertan para pelear contra el rey de los ratones, y María descubre que su Cascanueces guarda un secreto. Hay una princesa que nació con dientes, una nuez que nadie puede partir, un padrino que arregla relojes y quizá sabe más de lo que dice, y un reino entero hecho de dulces. Es un cuento sobre la bondad con los débiles y sobre un cariño que no se fija en la cara.
+
+Alejandro Dumas, el autor de _Los tres mosqueteros_, publicó en 1845 esta versión de un cuento de E. T. A. Hoffmann, y de ella nació, casi medio siglo después, el ballet de Chaikovski. Quien conozca el ballet encontrará aquí la historia completa. Para leer en voz alta en familia desde los 6 años, o a solas desde los 8.

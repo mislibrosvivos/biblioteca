@@ -1,0 +1,14 @@
+titulo = "La historia de un cascanueces"
+autor = "Alejandro Dumas"
+titulo_original = "Histoire d'un casse-noisette"
+anio_original = 1845
+tipo = "modernizada"
+traductor = "Nathaniel C. Sheetz"
+ilustraciones = "Los grabados de Bertall; portada nueva, a color, basada en ellos"
+edades = "De 6 a 10 años, en voz alta"
+resumen = "Una niña cuida a un cascanueces roto, y a medianoche los juguetes despiertan: el cuento que dio origen al ballet."
+edicion = "revisada"   # beta | revisada
+orden = 6
+
+release = "la-historia-de-un-cascanueces-v1"
+archivo = "la-historia-de-un-cascanueces.epub"
