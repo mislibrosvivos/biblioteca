@@ -10,5 +10,6 @@ resumen = "El tío Paul les cuenta a sus sobrinos historias verdaderas de abejas
 edicion = "revisada"   # beta | revisada
 orden = 4
 
-release = "cuentos-de-las-ciencias-v1"
+release = "cuentos-de-las-ciencias-v2"
 archivo = "cuentos-de-las-ciencias.epub"
+pdf = "cuentos-de-las-ciencias.pdf"

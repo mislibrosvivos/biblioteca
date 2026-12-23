@@ -9,5 +9,6 @@ resumen = "Un niño de ocho años, duque de Normandía en el siglo X, aprende en
 edicion = "revisada"   # beta | revisada
 orden = 5
 
-release = "el-pequeno-duque-v1"
+release = "el-pequeno-duque-v2"
 archivo = "el-pequeno-duque.epub"
+pdf = "el-pequeno-duque.pdf"

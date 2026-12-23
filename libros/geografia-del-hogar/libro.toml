@@ -9,5 +9,6 @@ resumen = "45 lecciones breves para que el niño aprenda geografía observando e
 edicion = "revisada"   # beta | revisada
 orden = 2
 
-release = "geografia-del-hogar-v1"
+release = "geografia-del-hogar-v2"
 archivo = "geografia-del-hogar.epub"
+pdf = "geografia-del-hogar.pdf"
