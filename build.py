@@ -12,6 +12,8 @@ sitio.toml. A book whose libro.toml says `publicado = false` is skipped.
 from __future__ import annotations
 
 import html
+import json
+import re
 import shutil
 import sys
 import tomllib
@@ -113,11 +115,65 @@ def enlace(url: str) -> tuple[str, str]:
     return (url, "") if url else (PENDIENTE, " pendiente")
 
 
-def url_descarga(sitio: dict, libro: dict) -> str:
+def url_descarga(sitio: dict, libro: dict, campo: str = "archivo") -> str:
     return (
         f"https://github.com/{sitio['repo']}/releases/download/"
-        f"{libro['release']}/{libro['archivo']}"
+        f"{libro['release']}/{libro[campo]}"
     )
+
+
+def url_archive(libro: dict) -> str:
+    return f"https://archive.org/details/{libro['archive']}" if libro.get("archive") else ""
+
+
+def datos_libro(sitio: dict, libro: dict) -> str:
+    """The page's schema.org Book, for search engines and AI agents."""
+    base = sitio["url"].rstrip("/")
+    pagina_url = f"{base}/libros/{libro['slug']}/"
+    editorial = {"@type": "Organization", "name": sitio["nombre"], "url": f"{base}/"}
+    datos = {
+        "@context": "https://schema.org",
+        "@type": "Book",
+        "@id": f"{pagina_url}#libro",
+        "url": pagina_url,
+        "name": libro["titulo"],
+        "author": {"@type": "Person", "name": libro["autor"]},
+        "description": libro.get("resumen"),
+        "image": f"{pagina_url}portada.jpg",
+        "inLanguage": "es",
+        "bookFormat": "https://schema.org/EBook",
+        "isAccessibleForFree": True,
+        "publisher": editorial,
+        # The license's own address, not its translated summary page.
+        "license": re.sub(r"/deed(\.[\w-]+)?/?$", "/", sitio["enlaces"].get("licencia", "")),
+        "sameAs": url_archive(libro),
+    }
+    if libro.get("traductor"):
+        papel = "editor" if libro["tipo"] == "modernizada" else "translator"
+        datos[papel] = {"@type": "Person", "name": libro["traductor"]}
+    # «De 7 a 12 años; a solas desde los 10» -> 7-12
+    edades = re.match(r"De (\d+) a (\d+) años", libro.get("edades", ""))
+    if edades:
+        datos["typicalAgeRange"] = f"{edades[1]}-{edades[2]}"
+    if libro.get("titulo_original"):
+        original = {"@type": "Book", "name": libro["titulo_original"],
+                    "author": datos["author"]}
+        if libro.get("anio_original"):
+            original["datePublished"] = str(libro["anio_original"])
+        relacion = "isBasedOn" if libro["tipo"] == "modernizada" else "translationOfWork"
+        datos[relacion] = original
+    if libro["disponible"]:
+        datos["encoding"] = [
+            {"@type": "MediaObject", "contentUrl": url_descarga(sitio, libro, campo),
+             "encodingFormat": formato}
+            for campo, formato in (("archivo", "application/epub+zip"),
+                                   ("pdf", "application/pdf"))
+            if libro.get(campo)
+        ]
+    texto = json.dumps({k: v for k, v in datos.items() if v}, ensure_ascii=False, indent=1)
+    # A «</script>» inside a text would close the block early.
+    texto = texto.replace("<", "\\u003c")
+    return f'<script type="application/ld+json">\n{texto}\n</script>'
 
 
 def url_correccion(sitio: dict, libro: dict | None = None) -> str:
@@ -178,6 +234,7 @@ def pagina(
     ruta: str,
     imagen: str = "",
     tipo: str = "website",
+    datos: str = "",
 ) -> str:
     nombre = sitio["nombre"]
     base = sitio["url"].rstrip("/")
@@ -219,6 +276,7 @@ def pagina(
 {og_imagen}<meta name="twitter:card" content="summary_large_image">
 <link rel="icon" href="{raiz}favicon.svg" type="image/svg+xml">
 <link rel="stylesheet" href="{raiz}estilo.css">
+{datos}
 {analitica}
 </head>
 <body>
@@ -353,9 +411,21 @@ def pagina_libro(sitio: dict, libro: dict) -> str:
     ficha_html = "".join(f"<div><dt>{k}</dt><dd>{v}</dd></div>" for k, v in ficha)
 
     if libro["disponible"]:
+        pdf = (
+            f"""
+      <a class="boton boton-claro" href="{e(url_descarga(sitio, libro, 'pdf'))}">PDF para imprimir</a>"""
+            if libro.get("pdf")
+            else ""
+        )
+        archive = (
+            f"""
+      <p class="descarga-ayuda"><a href="{e(url_archive(libro))}">Leer en línea en archive.org</a></p>"""
+            if libro.get("archive")
+            else ""
+        )
         descarga = f"""
-      <a class="boton boton-grande" href="{e(url_descarga(sitio, libro))}">Descargar gratis (EPUB)</a>
-      <p class="descarga-ayuda"><a href="{raiz}acerca/#epub">¿Cómo abro un archivo EPUB?</a></p>"""
+      <a class="boton boton-grande" href="{e(url_descarga(sitio, libro))}">Descargar gratis (EPUB)</a>{pdf}
+      <p class="descarga-ayuda"><a href="{raiz}acerca/#epub">¿Cómo abro un archivo EPUB?</a></p>{archive}"""
     else:
         descarga = """
       <p class="boton boton-grande boton-inactivo" aria-disabled="true">Próximamente</p>
@@ -425,6 +495,7 @@ def pagina_libro(sitio: dict, libro: dict) -> str:
         ruta=f"libros/{libro['slug']}/",
         imagen=f"libros/{libro['slug']}/portada.jpg",
         tipo="book",
+        datos=datos_libro(sitio, libro),
     )
 
 
@@ -453,6 +524,17 @@ def escribir(ruta: Path, texto: str) -> None:
     ruta.write_text(texto, encoding="utf-8")
 
 
+def escribir_mapa(sitio: dict, rutas: list[str]) -> None:
+    """sitemap.xml with the pages worth finding, and a robots.txt that names it."""
+    base = sitio["url"].rstrip("/")
+    urls = "".join(f"  <url><loc>{e(f'{base}/{ruta}')}</loc></url>\n" for ruta in rutas)
+    escribir(DIST / "sitemap.xml", f"""<?xml version="1.0" encoding="UTF-8"?>
+<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
+{urls}</urlset>
+""")
+    escribir(DIST / "robots.txt", f"User-agent: *\nAllow: /\n\nSitemap: {base}/sitemap.xml\n")
+
+
 def construir() -> None:
     sitio = cargar_sitio()
     libros = cargar_libros()
@@ -473,6 +555,9 @@ def construir() -> None:
             continue
         ruta, texto = pagina_simple(sitio, fuente)
         escribir(DIST / ruta / "index.html", texto)
+
+    # «Gracias» is only where the newsletter form lands, so it stays off the map.
+    escribir_mapa(sitio, ["", *(f"libros/{l['slug']}/" for l in libros), "acerca/"])
 
     # 404 is served from any depth, so it uses absolute paths.
     no_encontrada = RAIZ / "paginas" / "404.md"
